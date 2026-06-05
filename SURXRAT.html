@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Sistem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        darkMain: '#0A0404',
+                        redDark: '#8B0000',
+                        redBlood: '#C41E3A',
+                        grayDark: '#1A1212',
+                    },
+                    fontFamily: {
+                        horror: ['"Creepster"', 'system-ui', 'sans-serif'],
+                        main: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&display=swap');
+        
+        @layer utilities {
+            .bg-horror {
+                background: radial-gradient(circle at center, #220505 0%, #0A0404 70%);
+            }
+            .loading-anim {
+                width: 120px;
+                height: 120px;
+                border: 4px solid #331111;
+                border-top: 4px solid #C41E3A;
+                border-radius: 50%;
+                animation: spin 2s linear infinite;
+                box-shadow: 0 0 30px rgba(196, 30, 58, 0.6);
+            }
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+            .glow-red {
+                text-shadow: 0 0 15px rgba(196, 30, 58, 0.8), 0 0 30px rgba(139, 0, 0, 0.5);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 30px rgba(196, 30, 58, 0.3);
+            }
+            .video-frame {
+                border: 3px solid #C41E3A;
+                box-shadow: 0 0 40px rgba(196, 30, 58, 0.4);
+            }
+        }
+    </style>
+</head>
+<body class="bg-horror text-gray-100 font-main min-h-screen overflow-x-hidden">
+
+    <!-- Musik Latar -->
+    <audio id="bgMusic" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-dark-ambient-horror-1221.mp3" type="audio/mpeg">
+        Browser tidak mendukung audio.
+    
+
+    <!-- Layar Loading -->
+    <div id="loadingScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-darkMain/95">
+        <div class="loading-anim mb-8"></div>
+        <h2 class="text-4xl font-horror text-redBlood glow-red mb-4">MEMUAT SISTEM...</h2>
+        <p class="text-gray-400 italic">Mohon tunggu sebentar</p>
+    </div>
+
+    <!-- Halaman Utama -->
+    <div id="mainPage" class="hidden min-h-screen p-6">
+        <h1 class="text-4xl font-horror text-center text-redBlood glow-red mb-10">SISTEM AKSES</h1>
+
+        <div class="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+            <!-- Kotak Lock Device -->
+            <div onclick="openPinPopup()" class="card-hover bg-grayDark p-8 rounded-2xl border border-redDark/40 cursor-pointer">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-24 h-24 bg-redDark/20 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-lock text-6xl text-redBlood"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-redBlood mb-3">LOCK DEVICE</h2>
+                    <p class="text-gray-300">Akses pengamanan sistem</p>
+                </div>
+            </div>
+
+            <!-- Kotak Ambil Kamera -->
+            <div onclick="openCameraPage()" class="card-hover bg-grayDark p-8 rounded-2xl border border-redDark/40 cursor-pointer">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-24 h-24 bg-redDark/20 rounded-full flex items-center justify-center mb-6">
+                        <i class="fa fa-camera text-6xl text-redBlood"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-redBlood mb-3">AMBIL KAMERA</h2>
+                    <p class="text-gray-300">Akses perangkat kamera</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup Masukkan PIN -->
+    <div id="pinPopup" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-40 p-4">
+        <div class="bg-grayDark p-8 rounded-2xl max-w-sm w-full border border-redBlood/50 shadow-[0_0_40px_rgba(196,30,58,0.4)]">
+            <div class="text-center mb-6">
+                <i class="fa fa-exclamation-triangle text-5xl text-redBlood mb-4"></i>
+                <h3 class="text-2xl font-bold text-redBlood glow-red">VERIFIKASI AKSES</h3>
+                <p class="text-gray-300 mt-2">Masukkan PIN keamanan</p>
+            </div>
+
+            <input type="password" inputmode="numeric" maxlength="6" placeholder="Masukkan PIN" 
+                   class="w-full p-4 bg-darkMain border border-redDark/50 rounded-xl text-center text-2xl tracking-widest focus:outline-none focus:border-redBlood text-white mb-6">
+
+            <div class="flex gap-3">
+                <button onclick="closePinPopup()" class="w-full py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium">
+                    <i class="fa fa-times mr-2"></i> BATAL
+                </button>
+                <button onclick="verifyPin()" class="w-full py-3 bg-redBlood hover:bg-redDark rounded-lg font-medium text-white">
+                    <i class="fa fa-check mr-2"></i> KONFIRMASI
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Kamera -->
+    <div id="cameraPage" class="hidden min-h-screen p-6">
+        <button onclick="backToMain()" class="mb-6 flex items-center text-redBlood hover:text-red-400 transition-colors">
+            <i class="fa fa-arrow-left mr-2"></i> Kembali
+        </button>
+
+        <div class="max-w-2xl mx-auto bg-grayDark p-6 rounded-2xl border border-redDark/40">
+            <h2 class="text-2xl font-bold text-center text-redBlood mb-6 glow-red">PREVIEW KAMERA</h2>
+            
+            <!-- Tampilan Video -->
+            <video id="videoElement" autoplay muted playsinline class="w-full rounded-xl video-frame mb-6"></video>
+            
+            <!-- Tombol Aksi -->
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="takePhoto()" class="py-4 bg-redBlood hover:bg-redDark rounded-xl text-white font-bold flex items-center justify-center gap-3 transition-all hover:shadow-lg hover:shadow-redBlood/30">
+                    <i class="fa fa-camera"></i> AMBIL FOTO
+                </button>
+                <button onclick="saveToGallery()" class="py-4 bg-gray-700 hover:bg-gray-600 rounded-xl text-white font-bold flex items-center justify-center gap-3 transition-all">
+                    <i class="fa fa-download"></i> SIMPAN KE GALERI
+                </button>
+            </div>
+
+            <!-- Hasil Foto -->
+            <canvas id="canvasElement" class="hidden w-full rounded-xl border border-redDark/40 mt-6"></canvas>
+            <p id="statusText" class="text-center text-gray-400 mt-4"></p>
+        </div>
+    </div>
+
+    <script>
+        // Mulai musik dan tampilkan halaman utama setelah loading
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                document.getElementById('mainPage').classList.remove('hidden');
+                document.getElementById('bgMusic').play().catch(() => {
+                    console.log("Musik butuh interaksi pengguna dulu");
+                });
+            }, 3500);
+        });
+
+        // Kontrol PIN Popup
+        function openPinPopup() {
+            document.getElementById('pinPopup').classList.remove('hidden');
+        }
+
+        function closePinPopup() {
+            document.getElementById('pinPopup').classList.add('hidden');
+        }
+
+        function verifyPin() {
+            const pin = document.querySelector('input[type="password"]').value;
+            if (pin.length >= 4) {
+                alert('Akses dikonfirmasi! (Ini simulasi saja)');
+                closePinPopup();
+            } else {
+                alert('PIN minimal 4 digit!');
+            }
+        }
+
+        // Kontrol Kamera
+        let stream;
+        let photoData;
+
+        async function openCameraPage() {
+            document.getElementById('mainPage').classList.add('hidden');
+            document.getElementById('cameraPage').classList.remove('hidden');
+            
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                document.getElementById('videoElement').srcObject = stream;
+                document.getElementById('statusText').textContent = 'Kamera aktif';
+            } catch (err) {
+                document.getElementById('statusText').textContent = 'Tidak dapat mengakses kamera: izin ditolak';
+                document.getElementById('statusText').classList.add('text-red-500');
+            }
+        }
+
+        function takePhoto() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('canvasElement');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            canvas.classList.remove('hidden');
+            photoData = canvas.toDataURL('image/png');
+            document.getElementById('statusText').textContent = 'Foto berhasil diambil!';
+            document.getElementById('statusText').classList.remove('text-red-500');
+            document.getElementById('statusText').classList.add('text-green-500');
+        }
+
+        function saveToGallery() {
+            if (!photoData) {
+                alert('Ambil foto terlebih dahulu!');
+                return;
+            }
+
+            const link = document.createElement('a');
+            link.download = `foto_sistem_${Date.now()}.png`;
+            link.href = photoData;
+            link.click();
+            
+            document.getElementById('statusText').textContent = 'Foto disimpan ke perangkat!';
+        }
+
+        function backToMain() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            document.getElementById('cameraPage').classList.add('hidden');
+            document.getElementById('mainPage').classList.remove('hidden');
+            document.getElementById('canvasElement').classList.add('hidden');
+            document.getElementById('statusText').textContent = '';
+            photoData = null;
+        }
+    </script>
+
+</body>
+</html>
